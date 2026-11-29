@@ -24,7 +24,8 @@
                     <span><strong>MSWDO Kabacan</strong><small>Municipal Social Welfare and Development Office</small></span>
                 </div>
                 <div class="auth-logo-grid" aria-label="Government and local logos">
-                    <div class="auth-logo-tile auth-logo-wide"><img src="{{ asset('images/branding/unlad-kabacan.jpg') }}" alt="Unlad Kabacan"></div>
+                    {{-- changed the old unlad kabacan logo sa katong orange. -ryzza --}}
+                    <div class="auth-logo-tile"><img src="{{ asset('images/branding/Unlad Kabacan.jpg') }}" alt="Unlad Kabacan"></div> 
                     <div class="auth-logo-tile"><img src="{{ asset('images/branding/dswd-logo.png') }}" alt="DSWD"></div>
                     <div class="auth-logo-tile"><img src="{{ asset('images/branding/municipality-kabacan.png') }}" alt="Municipality of Kabacan"></div>
                     <div class="auth-logo-tile"><img src="{{ asset('images/branding/cotabato-province-seal.png') }}" alt="Province of Cotabato"></div>
