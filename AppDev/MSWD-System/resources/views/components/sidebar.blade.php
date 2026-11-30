@@ -16,6 +16,9 @@
         <a href="{{ route('beneficiaries.index') }}" class="{{ request()->routeIs('beneficiaries.*') ? 'active' : '' }}">
             <span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20c.4-3.7 2.7-5.5 6.5-5.5s6.1 1.8 6.5 5.5M16 5.5a3.5 3.5 0 0 1 0 6.8m1.5 2.2c2.3.7 3.6 2.5 4 5.5" /></svg></span><span>Beneficiaries</span>
         </a>
+        <a href="{{ route('family-heads.index') }}" class="{{ request()->routeIs('family-heads.*') ? 'active' : '' }}">
+            <span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3" /><path d="M5 21c.5-4.2 3.2-6.5 7-6.5s6.5 2.3 7 6.5M3 12l3-2 3 2m6 0 3-2 3 2" /></svg></span><span>Family Heads</span>
+        </a>
         <a href="{{ route('verification.index') }}" class="{{ request()->routeIs('verification.*') ? 'active' : '' }}">
             <span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 19 6v5c0 4.7-2.9 8-7 10-4.1-2-7-5.3-7-10V6l7-3Z" /><path d="m9 12 2 2 4-4" /></svg></span><span>Verification Center</span>
         </a>

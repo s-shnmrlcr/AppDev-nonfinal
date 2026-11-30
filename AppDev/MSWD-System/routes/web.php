@@ -5,6 +5,7 @@ use App\Http\Controllers\AuditController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BeneficiaryController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\FamilyHeadController;
 use App\Http\Controllers\PayoutController;
 use App\Http\Controllers\ProgramController;
 use App\Http\Controllers\ReportController;
@@ -38,6 +39,12 @@ Route::middleware('auth')->group(function () {
     // EN: Status updates use PATCH to change only the verification state; TL: PATCH ang gamit para status lang ang baguhin; Bisaya: PATCH ang gamiton aron verification status ra ang mausab. -shaine
     Route::patch('/beneficiaries/{beneficiary}/verification', [BeneficiaryController::class, 'updateVerification'])
         ->name('beneficiaries.update-verification');
+
+    Route::get('/family-heads', [FamilyHeadController::class, 'index'])->name('family-heads.index');
+    Route::get('/family-heads/export', [FamilyHeadController::class, 'export'])->name('family-heads.export');
+    Route::get('/family-heads/{beneficiary}', [FamilyHeadController::class, 'show'])->name('family-heads.show');
+    Route::get('/family-heads/{beneficiary}/edit', [FamilyHeadController::class, 'edit'])->name('family-heads.edit');
+    Route::delete('/family-heads/{beneficiary}', [FamilyHeadController::class, 'destroy'])->name('family-heads.destroy');
 
     Route::get('/verification', [VerificationController::class, 'index'])->name('verification.index');
     Route::post('/verification/review', [VerificationController::class, 'review'])->name('verification.review');
