@@ -179,7 +179,27 @@ Relevant files:
 - [`beneficiaries/create.blade.php`](/C:/Users/Admin/Downloads/AppDev-nonfinal/AppDev/MSWD-System/resources/views/beneficiaries/create.blade.php)
 - [`beneficiaries/show.blade.php`](/C:/Users/Admin/Downloads/AppDev-nonfinal/AppDev/MSWD-System/resources/views/beneficiaries/show.blade.php)
 
-### 4.4 CSV beneficiary import
+### 4.4 Family Heads management
+
+**Purpose:** Centralize the `Beneficiary` records that represent registered family heads, including their existing household and economic details.
+
+Family heads are not stored in a duplicate table and are not added through a separate Family Heads form. The module reuses `beneficiaries.is_familyhead = true` and the existing `family_heads` one-to-one relationship. Selecting **Yes** for “Is Family Head” in Add/Edit Beneficiary automatically makes the record appear here. Implemented actions are:
+
+- Server-side search and pagination;
+- Barangay, sex, and verification-status filters;
+- Review, edit through the Beneficiary form, and remove the family-head designation;
+- Filtered CSV export;
+- Dynamic barangay options from the `barangays` table.
+
+Deleting a family-head designation does not delete the underlying beneficiary. The controller deletes the optional `family_heads` row and sets `is_familyhead` to false. Deletion is blocked when linked payout records exist.
+
+Relevant files:
+
+- [`FamilyHeadController.php`](/C:/Users/Admin/Downloads/AppDev-nonfinal/AppDev/MSWD-System/app/Http/Controllers/FamilyHeadController.php)
+- [`family-heads/index.blade.php`](/C:/Users/Admin/Downloads/AppDev-nonfinal/AppDev/MSWD-System/resources/views/family-heads/index.blade.php)
+- [`family-heads/show.blade.php`](/C:/Users/Admin/Downloads/AppDev-nonfinal/AppDev/MSWD-System/resources/views/family-heads/show.blade.php)
+
+### 4.5 CSV beneficiary import
 
 The required CSV headers are:
 
@@ -201,7 +221,7 @@ The implementation:
 
 CSV formula-like leading characters are prefixed with `'` during export.
 
-### 4.5 Beneficiary verification
+### 4.6 Beneficiary verification
 
 A beneficiary initially uses `Pending` status. The detail page allows staff to submit:
 
@@ -214,7 +234,7 @@ Remarks are required for `Needs Correction` and `Rejected`. Verification to `Ver
 
 Only Pending or Needs Correction records can be reviewed. A verified or rejected record cannot be changed by this endpoint. The successful decision and audit entry are saved in one transaction.
 
-### 4.6 Identity verification center
+### 4.7 Identity verification center
 
 **Purpose:** Record manual, in-person claimant identity review.
 
@@ -231,7 +251,7 @@ The browser uses `@vladmandic/face-api` and local model files under `public/mode
 
 The server validates staff name, beneficiary ID, decision, JPG/JPEG/PNG captured photo, and JPG/JPEG/PNG ID image. Both uploads are stored in `identity-reviews`, and the record plus audit entry are inserted atomically. Image-serving routes are authenticated and require the exact private folder and existing file.
 
-### 4.7 Payout programs
+### 4.8 Payout programs
 
 Each program contains:
 
@@ -255,7 +275,7 @@ Assignment:
 7. Generates unique `PAY-YYYYMMDD-<6 chars>` references.
 8. Writes one or more transaction audit entries.
 
-### 4.8 Payout release tracking
+### 4.9 Payout release tracking
 
 A payout belongs to one beneficiary and one program and starts as `Pending`. Staff enter a staff name and a positive release amount.
 
@@ -272,13 +292,13 @@ The release controller:
 
 The application does not implement release cancellation or status changes after creation. A route named `payout-releases.update-status` exists, but no corresponding controller method or UI action currently exists.
 
-### 4.9 Payout list, filtering, and export
+### 4.10 Payout list, filtering, and export
 
 The payout page lists reference, beneficiary, barangay, program, amount, status, and a link to release history. Search, program, and status filters run in the browser.
 
 Payout export supports a `program_id` query parameter and streams a CSV containing reference, beneficiary, barangay, program, amount, status, and release date. The page’s program dropdown is client-side; the export button does not append the selected program ID.
 
-### 4.10 Reports
+### 4.11 Reports
 
 The report page summarizes:
 
@@ -291,7 +311,7 @@ The report page summarizes:
 
 `GET /reports/export` streams `report-masterlist.csv` with barangay, beneficiaries, verified, released, pending, and percentage release-rate values.
 
-### 4.11 Audit logs
+### 4.12 Audit logs
 
 The audit page combines:
 
@@ -300,7 +320,7 @@ The audit page combines:
 
 Staff can delete an identity audit row and both of its private images. The beneficiary record remains unchanged. The deletion and transaction audit entry are in one database transaction.
 
-### 4.12 User and settings pages
+### 4.13 User and settings pages
 
 **User Management** is a read-only list of database users. It does not create, edit, disable, assign, or delete accounts.
 
@@ -431,6 +451,7 @@ The shared layout contains the sidebar and navbar. Blade components provide stat
 | Beneficiary masterlist | Staff/Admin | Search, filter, add, edit, review, delete, import, export |
 | Beneficiary form | Staff/Admin | Register/edit personal and household data |
 | Beneficiary detail | Staff/Admin | View data and ID, submit verification decision |
+| Family Heads | Staff/Admin | Search, paginate, filter, add, review, edit, remove designation, import, and export |
 | Identity verification | Staff/Admin | Select applicant, capture photo, choose ID, decide match |
 | Identity review record | Staff/Admin | Inspect saved captured photo and ID image |
 | Programs | Staff/Admin | Search/filter, switch view, create/edit/delete |
@@ -520,6 +541,7 @@ Browser/Blade form
 | `AuthController` | Login/logout and session regeneration |
 | `DashboardController` | Dashboard aggregates and recent activity |
 | `BeneficiaryController` | CRUD, document serving, verification, CSV import/export |
+| `FamilyHeadController` | Family-head filtering/pagination, review/edit redirection, designation removal, and CSV export |
 | `VerificationController` | Manual identity review, private image storage and serving |
 | `ProgramController` | Program CRUD and beneficiary payout assignments |
 | `PayoutController` | Payout listing and CSV export |
@@ -565,6 +587,11 @@ All “APIs” below are internal Laravel web routes. They use Laravel sessions 
 | GET | `/beneficiaries/{beneficiary}` | Beneficiary detail | Auth |
 | GET | `/beneficiaries/{beneficiary}/document` | Private ID file | Auth |
 | PATCH | `/beneficiaries/{beneficiary}/verification` | Review verification | Auth |
+| GET | `/family-heads` | Paginated family-head masterlist | Auth |
+| GET | `/family-heads/{beneficiary}` | Family-head detail | Auth |
+| GET | `/family-heads/{beneficiary}/edit` | Redirect to the beneficiary edit form | Auth |
+| DELETE | `/family-heads/{beneficiary}` | Remove family-head designation while preserving beneficiary | Auth |
+| GET | `/family-heads/export` | Export family heads with active filters | Auth |
 | GET | `/verification` | Identity review page | Auth |
 | POST | `/verification/review` | Save identity review/images | Auth |
 | GET | `/verification/reviews/{log}` | Saved identity review | Auth |
@@ -921,6 +948,10 @@ The Vite input assets are `resources/css/app.css` and `resources/js/app.js`.
   - Status transition restrictions;
   - Checklist and available-document requirements;
   - Signed-in staff attribution.
+- `tests/Feature/FamilyHeadManagementTest.php`
+  - Family-head masterlist excludes ordinary beneficiaries;
+  - Registering a beneficiary with “Is Family Head = Yes” creates household data and appears in the family-head masterlist;
+  - Removing a family-head designation preserves the beneficiary record.
 - `tests/Feature/ExampleTest.php`
   - Basic root login redirect behavior.
 
